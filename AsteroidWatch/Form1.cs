@@ -23,6 +23,9 @@ namespace AsteroidWatch
         private float planet2Angle = 1.5f;
         private float planet3Angle = 3f;
 
+        private float animationSpeed = 1f;
+        private bool isAnimationPaused = false;
+
         public Form1()
         {
             InitializeComponent();
@@ -214,23 +217,64 @@ namespace AsteroidWatch
 
         private void AnimationTimer_Tick(object? sender, EventArgs e)
         {
+            if (isAnimationPaused)
+                return;
+
             // Update planet angles
-            planet1Angle += 0.025f;
-            planet2Angle += 0.015f;
-            planet3Angle += 0.01f;
+            planet1Angle += 0.025f * animationSpeed;
+            planet2Angle += 0.015f * animationSpeed;
+            planet3Angle += 0.01f * animationSpeed;
 
             // Keep angles within 0 to 2 PI
             if (planet1Angle >= MathF.Tau)
-                planet1Angle -= MathF.Tau;
+                planet1Angle %= MathF.Tau;
 
             if (planet2Angle >= MathF.Tau)
-                planet2Angle -= MathF.Tau;
+                planet2Angle %= MathF.Tau;
 
             if (planet3Angle >= MathF.Tau)
-                planet3Angle -= MathF.Tau;
+                planet3Angle %= MathF.Tau;
 
             // Request a new frame
             glControl.Invalidate();
+        }
+
+        protected override bool ProcessCmdKey(
+            ref Message msg,
+            Keys keyData)
+        {
+            Keys key = keyData & Keys.KeyCode;
+
+            switch (key)
+            {
+                case Keys.Space:
+                    isAnimationPaused = !isAnimationPaused;
+                    break;
+
+                case Keys.Add:
+                case Keys.Oemplus:
+                    animationSpeed += 2.0f;
+                    break;
+
+                case Keys.Subtract:
+                case Keys.OemMinus:
+                    animationSpeed = Math.Max(
+                        0.5f,
+                        animationSpeed - 2.0f
+                    );
+                    break;
+
+                default:
+                    return base.ProcessCmdKey(ref msg, keyData);
+            }
+
+            string status = isAnimationPaused
+                ? "Paused"
+                : "Running";
+
+            Text = $"Asteroid Watch | {status} | Speed: {animationSpeed:F1}x";
+
+            return true;
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
