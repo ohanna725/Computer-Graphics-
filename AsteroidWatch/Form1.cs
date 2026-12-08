@@ -16,6 +16,7 @@ namespace AsteroidWatch
         private GLControl glControl;
         private CircleRenderer? circleRenderer;
         private StarRenderer? starRenderer;
+        private AsteroidRenderer? asteroidRenderer;
 
         private System.Windows.Forms.Timer animationTimer;
 
@@ -100,6 +101,24 @@ namespace AsteroidWatch
                 300
             );
 
+            string asteroidVertexPath = Path.Combine(
+              AppContext.BaseDirectory,
+              "Shaders",
+              "asteroid.vert"
+);
+
+            string asteroidFragmentPath = Path.Combine(
+                AppContext.BaseDirectory,
+                "Shaders",
+                "asteroid.frag"
+            );
+
+            asteroidRenderer = new AsteroidRenderer(
+                asteroidVertexPath,
+                asteroidFragmentPath,
+                150
+            );
+
             GL.Viewport(
                 0,
                 0,
@@ -130,6 +149,9 @@ namespace AsteroidWatch
             float aspectRatio = glControl.ClientSize.Height > 0
                 ? (float)glControl.ClientSize.Width / glControl.ClientSize.Height
                 : 1f;
+
+            // Draw asteroid belt
+            asteroidRenderer?.Draw(aspectRatio);
 
             // Orbit paths
             circleRenderer.DrawOutline(
@@ -219,6 +241,10 @@ namespace AsteroidWatch
         {
             if (isAnimationPaused)
                 return;
+
+            glControl.MakeCurrent();
+
+            asteroidRenderer?.Update(0.003f * animationSpeed);
 
             // Update planet angles
             planet1Angle += 0.025f * animationSpeed;
