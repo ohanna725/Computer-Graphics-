@@ -97,6 +97,40 @@ namespace AsteroidWatch.Graphics
             GL.BindVertexArray(0);
         }
 
+
+        public void DrawOutline(Vector2 center, float radius, Vector4 color, float aspectRatio)
+        {
+            shader.Use();
+
+            int centerLocation =
+                GL.GetUniformLocation(shader.Handle, "uCenter");
+
+            int radiusLocation =
+                GL.GetUniformLocation(shader.Handle, "uRadius");
+
+            int colorLocation =
+                GL.GetUniformLocation(shader.Handle, "uColor");
+
+            int aspectLocation =
+                GL.GetUniformLocation(shader.Handle, "uAspectRatio");
+
+            GL.Uniform2(centerLocation, center);
+            GL.Uniform1(radiusLocation, radius);
+            GL.Uniform1(aspectLocation, aspectRatio);
+            GL.Uniform4(colorLocation, color);
+
+            GL.BindVertexArray(vao);
+
+            GL.DrawArrays(
+                PrimitiveType.LineLoop,
+                1,
+                vertexCount - 1
+            );
+
+            GL.BindVertexArray(0);
+        }
+
+
         public void Dispose()
         {
             GL.DeleteBuffer(vbo);
