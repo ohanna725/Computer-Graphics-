@@ -300,9 +300,9 @@ The project is being developed incrementally.
 - [x] Configure the drawing surface.
 - [x] Draw polygon outlines.
 - [x] Fill polygons with colors.
-- [ ] Implement additional drawing primitives.
-- [ ] Draw circles and other celestial shapes.
-- [ ] Apply geometric transformations.
+- [x] Implement additional drawing primitives.
+- [x] Draw circles and other celestial shapes.
+- [x] Apply geometric transformations.
 
 ### Phase 2 — Solar System Visualization
 
