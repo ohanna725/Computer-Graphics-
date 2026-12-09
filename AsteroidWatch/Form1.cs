@@ -17,6 +17,7 @@ namespace AsteroidWatch
         private CircleRenderer? circleRenderer;
         private StarRenderer? starRenderer;
         private AsteroidRenderer? asteroidRenderer;
+        private NearEarthAsteroidRenderer? nearEarthAsteroidRenderer;
 
         private System.Windows.Forms.Timer animationTimer;
 
@@ -119,6 +120,13 @@ namespace AsteroidWatch
                 150
             );
 
+            nearEarthAsteroidRenderer = new NearEarthAsteroidRenderer(
+              vertexPath,
+              fragmentPath,
+              0.32f,
+              0.018f
+            );
+
             GL.Viewport(
                 0,
                 0,
@@ -152,6 +160,17 @@ namespace AsteroidWatch
 
             // Draw asteroid belt
             asteroidRenderer?.Draw(aspectRatio);
+
+            // Draw Near-Earth Asteroid orbit
+            circleRenderer.DrawOutline(
+                new Vector2(0f, 0f),
+                0.32f,
+                new Vector4(1f, 0.35f, 0.08f, 0.5f),
+                aspectRatio
+            );
+
+            // Draw Near-Earth Asteroid
+            nearEarthAsteroidRenderer?.Draw(aspectRatio);
 
             // Orbit paths
             circleRenderer.DrawOutline(
@@ -245,6 +264,15 @@ namespace AsteroidWatch
             glControl.MakeCurrent();
 
             asteroidRenderer?.Update(0.003f * animationSpeed);
+            nearEarthAsteroidRenderer?.Update(0.018f * animationSpeed);
+
+            // Update Near-Earth Asteroid tracking information
+            if (nearEarthAsteroidRenderer != null)
+            {
+                Vector2 position = nearEarthAsteroidRenderer.Position;
+
+                Text = $"Asteroid Watch | NEA-2026 | X: {position.X:F3} | Y: {position.Y:F3}";
+            }
 
             // Update planet angles
             planet1Angle += 0.025f * animationSpeed;
@@ -314,6 +342,7 @@ namespace AsteroidWatch
 
                 circleRenderer?.Dispose();
                 starRenderer?.Dispose();
+                asteroidRenderer?.Dispose();
             }
 
             base.OnFormClosed(e);
