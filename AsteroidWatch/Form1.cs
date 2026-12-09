@@ -17,6 +17,14 @@ namespace AsteroidWatch
         private CircleRenderer? circleRenderer;
         private StarRenderer? starRenderer;
         private AsteroidRenderer? asteroidRenderer;
+        private NearEarthAsteroidRenderer? nearEarthAsteroidRenderer;
+
+        // Tracking Dashboard Controls
+        private Label asteroidNameLabel;
+        private Label trackingStatusLabel;
+        private Label positionLabel;
+        private Label distanceLabel;
+        private Label speedLabel;
 
         private System.Windows.Forms.Timer animationTimer;
 
@@ -46,6 +54,10 @@ namespace AsteroidWatch
 
             Controls.Add(glControl);
 
+            Panel trackingPanel = CreateTrackingPanel();
+            Controls.Add(trackingPanel);
+            trackingPanel.BringToFront();
+
             glControl.Load += GLControl_Load;
             glControl.Paint += GLControl_Paint;
             glControl.Resize += GLControl_Resize;
@@ -56,6 +68,113 @@ namespace AsteroidWatch
             };
 
             animationTimer.Tick += AnimationTimer_Tick;
+        }
+
+        private Panel CreateTrackingPanel()
+        {
+            Panel panel = new Panel
+            {
+                Dock = DockStyle.Right,
+                Width = 280,
+                BackColor = Color.FromArgb(16, 23, 43),
+                Padding = new Padding(20)
+            };
+
+            Label headerLabel = new Label
+            {
+                Text = "ASTEROID TRACKING",
+                Location = new Point(20, 30),
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 13, FontStyle.Bold)
+            };
+
+            asteroidNameLabel = new Label
+            {
+                Text = "NEA-2026",
+                Location = new Point(20, 100),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(255, 165, 60),
+                Font = new Font("Segoe UI", 16, FontStyle.Bold)
+            };
+
+            trackingStatusLabel = new Label
+            {
+                Text = "● ACTIVE",
+                Location = new Point(20, 145),
+                AutoSize = true,
+                ForeColor = Color.LightGreen,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold)
+            };
+
+            Label positionHeader = new Label
+            {
+                Text = "POSITION",
+                Location = new Point(20, 210),
+                AutoSize = true,
+                ForeColor = Color.Silver,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold)
+            };
+
+            positionLabel = new Label
+            {
+                Text = "X: 0.000   Y: 0.000",
+                Location = new Point(20, 240),
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10)
+            };
+
+            Label distanceHeader = new Label
+            {
+                Text = "DISTANCE FROM SUN",
+                Location = new Point(20, 300),
+                AutoSize = true,
+                ForeColor = Color.Silver,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold)
+            };
+
+            distanceLabel = new Label
+            {
+                Text = "0.320 units",
+                Location = new Point(20, 330),
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 11)
+            };
+
+            Label speedHeader = new Label
+            {
+                Text = "ORBITAL SPEED",
+                Location = new Point(20, 390),
+                AutoSize = true,
+                ForeColor = Color.Silver,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold)
+            };
+
+            speedLabel = new Label
+            {
+                Text = "1.0x",
+                Location = new Point(20, 420),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(100, 190, 255),
+                Font = new Font("Segoe UI", 12, FontStyle.Bold)
+            };
+
+            panel.Controls.AddRange(new Control[]
+            {
+                 headerLabel,
+                 asteroidNameLabel,
+                 trackingStatusLabel,
+                 positionHeader,
+                 positionLabel,
+                 distanceHeader,
+                 distanceLabel,
+                 speedHeader,
+                 speedLabel
+            });
+
+            return panel;
         }
 
         private void GLControl_Load(object? sender, EventArgs e)
@@ -119,6 +238,13 @@ namespace AsteroidWatch
                 150
             );
 
+            nearEarthAsteroidRenderer = new NearEarthAsteroidRenderer(
+              vertexPath,
+              fragmentPath,
+              0.32f,
+              0.018f
+            );
+
             GL.Viewport(
                 0,
                 0,
@@ -152,6 +278,17 @@ namespace AsteroidWatch
 
             // Draw asteroid belt
             asteroidRenderer?.Draw(aspectRatio);
+
+            // Draw Near-Earth Asteroid orbit
+            circleRenderer.DrawOutline(
+                new Vector2(0f, 0f),
+                0.32f,
+                new Vector4(1f, 0.35f, 0.08f, 0.5f),
+                aspectRatio
+            );
+
+            // Draw Near-Earth Asteroid
+            nearEarthAsteroidRenderer?.Draw(aspectRatio);
 
             // Orbit paths
             circleRenderer.DrawOutline(
@@ -245,6 +382,23 @@ namespace AsteroidWatch
             glControl.MakeCurrent();
 
             asteroidRenderer?.Update(0.003f * animationSpeed);
+            nearEarthAsteroidRenderer?.Update(0.018f * animationSpeed);
+
+            if (nearEarthAsteroidRenderer != null)
+            {
+                Vector2 position = nearEarthAsteroidRenderer.Position;
+
+                positionLabel.Text =
+                    $"X: {position.X:F3}   Y: {position.Y:F3}";
+
+                float distance = position.Length;
+
+                distanceLabel.Text = $"{distance:F3} units";
+
+                speedLabel.Text = $"{animationSpeed:F1}x";
+
+                trackingStatusLabel.Text = "● ACTIVE";
+            }
 
             // Update planet angles
             planet1Angle += 0.025f * animationSpeed;
@@ -298,6 +452,14 @@ namespace AsteroidWatch
                 ? "Paused"
                 : "Running";
 
+            trackingStatusLabel.Text = isAnimationPaused
+                ? "● PAUSED"
+                : "● ACTIVE";
+
+            trackingStatusLabel.ForeColor = isAnimationPaused
+                ? Color.Orange
+                : Color.LightGreen;
+
             Text = $"Asteroid Watch | {status} | Speed: {animationSpeed:F1}x";
 
             return true;
@@ -314,6 +476,7 @@ namespace AsteroidWatch
 
                 circleRenderer?.Dispose();
                 starRenderer?.Dispose();
+                asteroidRenderer?.Dispose();
             }
 
             base.OnFormClosed(e);
